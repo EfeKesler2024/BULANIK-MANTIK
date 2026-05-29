@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BYM 557 - Bulanık Mantık Ödevi 2</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h2 { color: #ff6600; margin-bottom: 5px; }
+        h4 { margin-top: 0; color: #aaaaaa; }
+        
+        .main-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            width: 100%;
+            max-width: 1200px;
+            justify-content: center;
+        }
+
+        .control-panel {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+            width: 100%;
+            max-width: 400px;
+            box-sizing: border-box;
+        }
+
+        .result-panel {
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            border: 1px solid #ff6600;
+            width: 100%;
+            max-width: 750px;
+            box-sizing: border-box;
+        }
+
+        label { font-weight: bold; font-size: 13px; color: #ffaa66; display: block; margin-top: 10px; margin-bottom: 4px; }
+        
+        input[type="text"], textarea {
+            width: 100%;
+            background-color: #2a2a2a;
+            color: #33ff33;
+            border: 1px solid #444;
+            padding: 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        textarea { height: 60px; resize: none; }
+        input[type="text"]:focus, textarea:focus { border-color: #ff6600; outline: none; }
+
+        .action-btn {
+            background-color: #ff6600;
+            color: #000;
+            border: none;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+        .action-btn:hover { background-color: #e05500; }
+
+        .test-btn {
+            background-color: #252525;
+            color: #ccc;
+            border: 1px solid #444;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            width: 100%;
+            margin-bottom: 5px;
+        }
+        .test-btn:hover { border-color: #ff6600; color: #fff; }
+
+        .analysis-section {
+            margin-top: 12px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+        .analysis-section:last-child { border-bottom: none; }
+        .section-title { font-weight: bold; color: #ff6600; margin-bottom: 5px; font-size: 14px; text-transform: uppercase;}
+        
+        .output-box {
+            background-color: #252525;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 14px;
+            color: #ffffff;
+            border-left: 3px solid #ff6600;
+        }
+        .error { color: #ff3333; font-weight: bold; margin-bottom: 10px; font-size: 14px; }
+        .note { font-size: 11px; color: #888; margin-top: 2px; }
+    </style>
+</head>
+<body>
+
+    <h2>BYM 557 - Bulanık Mantık</h2>
+    <h4>Ödev 2: Kesikli Bulanık Küme Operatörleri Otomasyonu</h4>
+
+    <div class="main-container">
+        <div class="control-panel">
+            <button class="test-btn" onclick="varsayilanYukle()">⚡ Hazır Akademik Test Verisi Yükle</button>
+            <hr style="border: 0; border-top: 1px solid #333; margin: 15px 0;">
+
+            <label for="inputX">X Evrensel Kümesi:</label>
+            <input type="text" id="inputX" placeholder="Örn: 1, 2, 3, 4, 5">
+            <div class="note">Elemanları virgülle ayırarak yazın.</div>
+
+            <label for="inputA">A Bulanık Kümesi:</label>
+            <textarea id="inputA" placeholder="Örn: 1/0.2, 2/0.5, 3/0.8"></textarea>
+            <div class="note">Format: eleman/üyelik_değeri</div>
+
+            <label for="inputB">B Bulanık Kümesi:</label>
+            <textarea id="inputB" placeholder="Örn: 1/0.6, 2/0.4, 4/0.9"></textarea>
+            <div class="note">Format: eleman/üyelik_değeri</div>
+            
+            <button class="action-btn" onclick="bulanikHesapla()">KÜMELERİ HESAPLA</button>
+            
+            <div id="hataMesaji" class="error"></div>
+        </div>
+
+        <div class="result-panel">
+            <div class="section-title" style="font-size: 18px; border-bottom: 2px solid #ff6600; padding-bottom:5px; margin-bottom: 15px;">HESAPLAMA ÇIKTILARI</div>
+            
+            <div class="analysis-section">
+                <div class="section-title">A Kümesinin Değili (A')</div>
+                <div id="out-degilA" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">B Kümesinin Değili (B')</div>
+                <div id="out-degilB" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A ve B Kümesinin Birleşimi (A ∪ B)</div>
+                <div id="out-birlesim" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A ve B Kümesinin Kesişimi (A ∩ B)</div>
+                <div id="out-kesisim" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A Kümesinin B Kümesinden Farkı (A \ B)</div>
+                <div id="out-farkAB" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">B Kümesinin A Kümesinden Farkı (B \ A)</div>
+                <div id="out-farkBA" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A ve B Kümeleri Arasındaki Uzaklık Kümesi (Haming / Öklid Tabanlı Fark Kombinasyonu)</div>
+                <div id="out-uzaklik" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A ve B Kümelerinin Toplamı (Algebraic Sum)</div>
+                <div id="out-toplam" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A ve B Kümelerinin Farkı (Algebraic Difference)</div>
+                <div id="out-farkAlg" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A ve B Bulanık Kümelerinin Çarpımı (Algebraic Product)</div>
+                <div id="out-carpim" class="output-box">-</div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-title">A Kümesinin B Kümesine Bölümü</div>
+                <div id="out-bolum" class="output-box">-</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function varsayilanYukle() {
+            document.getElementById('inputX').value = "1, 2, 3, 4, 5";
+            document.getElementById('inputA').value = "1/0.3, 2/0.7, 3/0.5, 4/0.0, 5/1.0";
+            document.getElementById('inputB').value = "1/0.6, 2/0.2, 3/0.5, 4/0.8, 5/0.1";
+            bulanikHesapla();
+        }
+
+        function parsingKume(raw, X) {
+            let kume = {};
+            // Evrensel kümedeki elemanları başlangıçta 0 üyelik değeriyle tanımlayalım
+            X.forEach(el => kume[el] = 0.0);
+
+            if(!raw.trim()) return kume;
+
+            let parcalar = raw.split(',').map(p => p.trim());
+            parcalar.forEach(p => {
+                let s = p.split('/');
+                if(s.length === 2) {
+                    let el = s[0].trim();
+                    let uyl = parseFloat(s[1].trim());
+                    if(X.includes(el) && !isNaN(uyl)) {
+                        // Üyelik değeri [0,1] aralığında sınırlandırılır
+                        kume[el] = Math.max(0, Math.min(1, uyl));
+                    }
+                }
+            });
+            return kume;
+        }
+
+        function formatKume(kume, X) {
+            let strArr = [];
+            X.forEach(el => {
+                let val = kume[el];
+                // Küsürat karmaşasını önlemek için 2 basamağa yuvarlayalım
+                let formattedVal = Number(val.toFixed(2));
+                strArr.push(`${el}/${formattedVal}`);
+            });
+            return "{ " + strArr.join(', ') + " }";
+        }
+
+        function bulanikHesapla() {
+            const hataDiv = document.getElementById('hataMesaji');
+            hataDiv.innerText = "";
+
+            let rawX = document.getElementById('inputX').value;
+            let rawA = document.getElementById('inputA').value;
+            let rawB = document.getElementById('inputB').value;
+
+            if(!rawX.trim()) {
+                hataDiv.innerText = "Hata: Evrensel küme (X) boş bırakılamaz!";
+                return;
+            }
+
+            // Evrensel kümeyi parse et
+            let X = rawX.split(',').map(x => x.trim()).filter(x => x.length > 0);
+            
+            // A ve B bulanık kümelerini parse et
+            let A = parsingKume(rawA, X);
+            let B = parsingKume(rawB, X);
+
+            // --- BULANIK KÜME OPERASYONLARI MANTIĞI ---
+            let degilA = {}, degilB = {}, birlesim = {}, kesisim = {};
+            let farkAB = {}, farkBA = {}, uzaklik = {};
+            let toplam = {}, farkAlg = {}, carpim = {}, bolum = {};
+
+            X.forEach(el => {
+                let uA = A[el];
+                let uB = B[el];
+
+                // 1. Değil Operatörleri: 1 - μ(x)
+                degilA[el] = 1 - uA;
+                degilB[el] = 1 - uB;
+
+                // 2. Birleşim: maks(μA(x), μB(x))
+                birlesim[el] = Math.max(uA, uB);
+
+                // 3. Kesişim: min(μA(x), μB(x))
+                kesisim[el] = Math.min(uA, uB);
+
+                // 4. Fark (A \ B): A ∩ B' -> min(μA(x), 1 - μB(x))
+                farkAB[el] = Math.min(uA, 1 - uB);
+
+                // 5. Fark (B \ A): B ∩ A' -> min(μB(x), 1 - μA(x))
+                farkBA[el] = Math.min(uB, 1 - uA);
+
+                // 6. Uzaklık Kümesi (Mutlak Fark / Minkowski d=1 yaklaşımı): |μA(x) - μB(x)|
+                uzaklik[el] = Math.abs(uA, uB);
+
+                // 7. Cebirsel Toplam (Algebraic Sum): μA(x) + μB(x) - (μA(x) * μB(x))
+                toplam[el] = uA + uB - (uA * uB);
+
+                // 8. Cebirsel Fark (Algebraic Difference): min(μA(x), 1 - μB(x)) mantığı standart kuraldır 
+                // ya da cebirsel bağlamda sınırlandırılmış fark olarak: maks(0, uA - uB) alınır.
+                farkAlg[el] = Math.max(0, uA - uB);
+
+                // 9. Cebirsel Çarpım (Algebraic Product): μA(x) * μB(x)
+                carpim[el] = uA * uB;
+
+                // 10. Bölüm: μA(x) / μB(x) (Eğer payda 0 ise üyelik üst sınırı 1.0 veya tanımsızlık gereği 1 alınır)
+                if(uB === 0) {
+                    bolum[el] = uA > 0 ? 1.0 : 0.0;
+                } else {
+                    bolum[el] = Math.min(1.0, uA / uB); // Standart bulanık küme sınırlandırması
+                }
+            });
+
+            // --- SONUÇLARI EKRANA YAZDIRMA ---
+            document.getElementById('out-degilA').innerText = formatKume(degilA, X);
+            document.getElementById('out-degilB').innerText = formatKume(degilB, X);
+            document.getElementById('out-birlesim').innerText = formatKume(birlesim, X);
+            document.getElementById('out-kesisim').innerText = formatKume(kesisim, X);
+            document.getElementById('out-farkAB').innerText = formatKume(farkAB, X);
+            document.getElementById('out-farkBA').innerText = formatKume(farkBA, X);
+            document.getElementById('out-uzaklik').innerText = formatKume(uzaklik, X);
+            document.getElementById('out-toplam').innerText = formatKume(toplam, X);
+            document.getElementById('out-farkAlg').innerText = formatKume(farkAlg, X);
+            document.getElementById('out-carpim').innerText = formatKume(carpim, X);
+            document.getElementById('out-bolum').innerText = formatKume(bolum, X);
+        }
+
+        // Sayfa açıldığında otomatik örnek şablonu çalıştırsın
+        window.onload = varsayilanYukle;
+    </script>
+</body>
+</html>
